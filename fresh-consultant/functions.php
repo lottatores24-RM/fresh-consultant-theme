@@ -16,3 +16,9 @@ define( 'FRESH_URI', get_template_directory_uri() );
 require FRESH_DIR . '/inc/setup.php';          // Theme support, menu, font, aset.
 require FRESH_DIR . '/inc/customizer.php';     // Info perusahaan di footer.
 require FRESH_DIR . '/inc/template-tags.php';  // Ikon, tanggal, menu cadangan.
+require FRESH_DIR . '/inc/post-types.php';     // CPT pelatihan & pendaftaran, taksonomi filter.
+require FRESH_DIR . '/inc/meta.php';           // Field detail pelatihan.
+
+if ( defined( 'WP_CLI' ) && WP_CLI ) {
+	require FRESH_DIR . '/inc/cli-seed.php';   // Perintah `wp fresh seed` untuk konten demo.
+}
