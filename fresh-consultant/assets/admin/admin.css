@@ -1,0 +1,108 @@
+/* ==========================================================================
+   FRESH Consultant: gaya admin (warna brand + form pelatihan yang rapi)
+   ========================================================================== */
+
+/* Warna brand untuk tombol & tautan utama admin */
+.wp-core-ui .button-primary { background: #1d4ea3; border-color: #1d4ea3; }
+.wp-core-ui .button-primary:hover, .wp-core-ui .button-primary:focus { background: #183f86; border-color: #183f86; }
+#adminmenu li.menu-top.current a.menu-top, #adminmenu li.wp-has-current-submenu a.wp-has-current-submenu { background: #1d4ea3; }
+
+/* Label editor "Tentang Pelatihan" */
+.fr-editor-label { margin: 18px 0 8px; padding: 0 !important; font-size: 15px !important; font-weight: 600; }
+.fr-editor-label span { font-weight: 400; color: #646970; font-size: 13px; }
+
+/* Meta box bertab */
+#fresh_detail .inside { margin: 0; padding: 0; }
+.fr-box { display: grid; grid-template-columns: 210px 1fr; min-height: 320px; }
+.fr-tabs { background: #f6f7f7; border-right: 1px solid #dcdcde; padding: 10px 0; display: flex; flex-direction: column; }
+.fr-tab {
+	display: flex; align-items: center; gap: 8px; width: 100%; padding: 11px 16px; border: 0; border-left: 3px solid transparent;
+	background: none; color: #1d2327; font-size: 13px; text-align: left; cursor: pointer;
+}
+.fr-tab .dashicons { color: #8c8f94; font-size: 18px; width: 18px; height: 18px; }
+.fr-tab:hover { background: #fff; color: #1d4ea3; }
+.fr-tab.is-active { background: #fff; border-left-color: #1d4ea3; color: #1d4ea3; font-weight: 600; }
+.fr-tab.is-active .dashicons { color: #1d4ea3; }
+.fr-count { margin-left: auto; min-width: 20px; padding: 0 6px; border-radius: 10px; background: #e8eef8; color: #1d4ea3; font-size: 11px; line-height: 20px; text-align: center; }
+.fr-count:empty { display: none; }
+.fr-panel { padding: 16px 22px 22px; }
+.fr-box:not(.is-enhanced) .fr-panel[hidden] { display: block; }
+.fr-help { margin: 0 0 14px; padding: 10px 12px; border-radius: 6px; background: #f0f6fc; color: #2c3338; border-left: 3px solid #1d4ea3; }
+.fr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
+.fr-grid p { margin: 0; }
+.fr-grid .wide { grid-column: 1 / -1; }
+.fr-grid label, .fr-row--head { font-weight: 600; color: #1d2327; }
+.fr-grid label { display: block; margin-bottom: 5px; }
+.fr-grid input { width: 100%; }
+.fr-grid small { display: block; color: #646970; margin-top: 4px; }
+.req { color: #d63638; }
+
+/* Baris dinamis */
+.fr-box.is-enhanced .fr-source { display: none; }
+.fr-box:not(.is-enhanced) .fr-add, .fr-box:not(.is-enhanced) .fr-rows { display: none; }
+.fr-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid #dcdcde; border-radius: 6px; background: #fff; margin-bottom: 6px; }
+.fr-row--head { border: 0; background: none; padding: 0 8px 2px; margin: 0; font-size: 12px; color: #646970; }
+.fr-row--head > span:first-child { flex: 0 0 20px; }
+.fr-row--head > span:last-child { flex: 0 0 30px; }
+.fr-row > span { flex: 0 0 160px; }
+.fr-row > span.grow { flex: 1 1 auto; min-width: 0; }
+.fr-row > span.small { flex: 0 0 64px; }
+.fr-row input, .fr-row select { width: 100%; }
+.fr-row .fr-handle { flex: 0 0 20px; color: #a7aaad; cursor: grab; }
+.fr-row.ui-sortable-helper { box-shadow: 0 8px 20px rgba(0, 0, 0, .12); }
+.fr-row.ui-sortable-placeholder { visibility: visible !important; background: #f0f6fc; border-style: dashed; }
+.fr-remove { flex: 0 0 30px; height: 30px; border: 0; background: none; color: #a7aaad; cursor: pointer; border-radius: 4px; }
+.fr-remove:hover { color: #d63638; background: #fcf0f1; }
+.fr-add { margin-top: 6px !important; display: inline-flex !important; align-items: center; gap: 4px; }
+.fr-add .dashicons { font-size: 16px; width: 16px; height: 16px; }
+
+/* Radio taksonomi di sidebar */
+.fr-radio-list { display: grid; gap: 2px; max-height: 220px; overflow: auto; }
+.fr-radio { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 5px; cursor: pointer; }
+.fr-radio:hover { background: #f6f7f7; }
+.fr-radio:has(input:checked) { background: #e8eef8; color: #1d4ea3; font-weight: 600; }
+.fr-radio input { margin: 0 !important; }
+.fr-radio-manage { margin: 8px 0 0; font-size: 12px; }
+
+/* Daftar pelatihan */
+.post-type-pelatihan .column-fr_thumb { width: 64px; }
+.post-type-pelatihan .column-fr_tanggal { width: 190px; }
+.post-type-pelatihan .column-fr_metode { width: 150px; }
+.post-type-pelatihan .column-fr_sert { width: 130px; }
+.post-type-pelatihan .column-fr_lokasi { width: 110px; }
+.post-type-pelatihan .column-fr_kategori { width: 150px; }
+.post-type-pelatihan .column-title strong { font-size: 14px; }
+.fr-thumb { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; display: block; }
+.fr-thumb--empty { display: grid !important; place-items: center; background: #f0f0f1; color: #a7aaad; font-size: 22px; }
+.fr-pill { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #f0f0f1; color: #3c434a; font-size: 12px; white-space: nowrap; }
+.fr-pill.is-blue { background: #e8eef8; color: #1d4ea3; }
+.fr-pill.is-green { background: #e7f7ed; color: #127a3c; }
+.fr-date { white-space: nowrap; }
+.fr-date.is-past { color: #a7aaad; text-decoration: line-through; }
+.fr-muted { color: #8c8f94; }
+.post-type-pelatihan .wp-list-table td { vertical-align: middle; }
+
+/* Widget dasbor */
+.fr-dash h3 { margin: 18px 0 8px; font-size: 13px; }
+.fr-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.fr-stat { display: block; padding: 14px; border-radius: 10px; background: #f0f6fc; text-decoration: none; color: #1d2327; border: 1px solid #e8eef8; transition: border-color .2s; }
+.fr-stat:hover { border-color: #1d4ea3; }
+.fr-stat strong { display: block; font-size: 26px; line-height: 1.1; color: #1d4ea3; }
+.fr-stat span { font-size: 12px; color: #50575e; }
+.fr-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.fr-actions .button { display: inline-flex; align-items: center; gap: 4px; }
+.fr-actions .dashicons { font-size: 16px; width: 16px; height: 16px; }
+.fr-upcoming { margin: 0; }
+.fr-upcoming li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid #f0f0f1; margin: 0; }
+.fr-upcoming span { color: #646970; white-space: nowrap; }
+
+@media (max-width: 782px) {
+	.fr-box { grid-template-columns: 1fr; }
+	.fr-tabs { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid #dcdcde; padding: 0; }
+	.fr-tab { border-left: 0; border-bottom: 3px solid transparent; white-space: nowrap; }
+	.fr-tab.is-active { border-bottom-color: #1d4ea3; }
+	.fr-grid { grid-template-columns: 1fr; }
+	.fr-row { flex-wrap: wrap; }
+	.fr-row > span, .fr-row > span.grow { flex: 1 1 100%; }
+	.fr-row--head { display: none; }
+}

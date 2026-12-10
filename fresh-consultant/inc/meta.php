@@ -43,7 +43,9 @@ function fresh_sanitize_field( $value, $type ) {
 		return ( $d && $d->format( 'Y-m-d' ) === $value ) ? $value : '';
 	}
 	if ( 'lines' === $type ) {
-		return sanitize_textarea_field( $value );
+		return sanitize_textarea_field( str_replace( array( "
+", "" ), "
+", $value ) );
 	}
 	return sanitize_text_field( $value );
 }
@@ -69,44 +71,7 @@ function fresh_register_meta() {
 	}
 }
 
-add_action( 'add_meta_boxes_pelatihan', fn() => add_meta_box( 'fresh_detail', __( 'Detail Pelatihan', 'fresh' ), 'fresh_render_box', 'pelatihan', 'normal', 'high' ) );
-
-/**
- * Tampilkan meta box.
- *
- * @param WP_Post $post Pelatihan.
- */
-function fresh_render_box( $post ) {
-	wp_nonce_field( 'fresh_save_pelatihan', 'fresh_nonce' );
-	echo '<style>.fr-mb{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 20px}.fr-mb p{margin:0}.fr-mb label{display:block;font-weight:600;margin-bottom:4px}.fr-mb input,.fr-mb textarea{width:100%}.fr-mb .wide{grid-column:1/-1}</style><div class="fr-mb">';
-	foreach ( fresh_fields() as $key => $f ) {
-		list( $label, $type, $hint ) = $f;
-		$id  = esc_attr( ltrim( $key, '_' ) );
-		$val = (string) get_post_meta( $post->ID, $key, true );
-		if ( 'lines' === $type ) {
-			printf(
-				'<p class="wide"><label for="%1$s">%2$s</label><textarea id="%1$s" name="%3$s" rows="5" placeholder="%5$s">%4$s</textarea></p>',
-				$id,
-				esc_html( $label ),
-				esc_attr( $key ),
-				esc_textarea( $val ),
-				esc_attr( $hint )
-			);
-		} else {
-			printf(
-				'<p%6$s><label for="%1$s">%2$s</label><input type="%7$s" id="%1$s" name="%3$s" value="%4$s" placeholder="%5$s"></p>',
-				$id,
-				esc_html( $label ),
-				esc_attr( $key ),
-				esc_attr( $val ),
-				esc_attr( $hint ),
-				'_fr_sertifikat' === $key ? ' class="wide"' : '',
-				'date' === $type ? 'date' : 'text'
-			);
-		}
-	}
-	echo '</div>';
-}
+// Meta box (tampilan bertab + baris dinamis) ada di inc/admin.php.
 
 add_action( 'save_post_pelatihan', 'fresh_save_meta' );
 /**
@@ -186,28 +151,3 @@ function fresh_pelatihan( $post_id ) {
 		'sertifikat'  => (string) get_post_meta( $post_id, '_fr_sertifikat', true ),
 	);
 }
-
-/* Kolom tanggal di daftar pelatihan (admin). */
-add_filter(
-	'manage_pelatihan_posts_columns',
-	function ( $cols ) {
-		$new = array();
-		foreach ( $cols as $k => $v ) {
-			$new[ $k ] = $v;
-			if ( 'title' === $k ) {
-				$new['fr_tanggal'] = __( 'Tanggal', 'fresh' );
-			}
-		}
-		return $new;
-	}
-);
-add_action(
-	'manage_pelatihan_posts_custom_column',
-	function ( $col, $post_id ) {
-		if ( 'fr_tanggal' === $col ) {
-			echo esc_html( fresh_pelatihan( $post_id )['tanggal'] );
-		}
-	},
-	10,
-	2
-);

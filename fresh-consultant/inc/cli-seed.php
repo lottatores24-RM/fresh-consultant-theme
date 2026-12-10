@@ -186,7 +186,7 @@ class Fresh_Seed_Command {
 		$cities  = array( 'Yogyakarta', 'Yogyakarta', 'Jakarta', 'Surabaya', 'Semarang', 'Bandung' );
 		$methods = array( 'Online', 'Online', 'Tatap Muka (Offline)' );
 		foreach ( $catalog as $i => $c ) {
-			$start   = gmdate( 'Y-m-d', strtotime( '2026-09-12 +' . ( ( $i * 9 ) % 120 ) . ' days' ) );
+			$start   = gmdate( 'Y-m-d', strtotime( '2027-01-12 +' . ( ( $i * 9 ) % 150 ) . ' days' ) );
 			$items[] = array(
 				'slug'    => sanitize_title( $c[0] ),
 				'title'   => $c[0],
