@@ -307,6 +307,196 @@
 		window.addEventListener( 'popstate', () => load( new URLSearchParams( location.search ), { push: false } ) );
 	}
 
+	/* ---------- Detail: tab menempel + penanda bagian yang sedang dibaca ---------- */
+	const detTabs = document.querySelector( '[data-det-tabs]' );
+	if ( detTabs ) {
+		const links = [ ...detTabs.querySelectorAll( '[data-tab-link]' ) ];
+		const sections = links.map( ( a ) => document.querySelector( a.getAttribute( 'href' ) ) ).filter( Boolean );
+		let clickLock = 0;
+		const activate = ( id ) => {
+			links.forEach( ( a ) => {
+				const on = a.getAttribute( 'href' ) === '#' + id;
+				a.classList.toggle( 'is-active', on );
+				if ( on ) {
+					a.setAttribute( 'aria-current', 'true' );
+					// Geser hanya daftar tab (di HP), bukan halaman: scrollIntoView ikut menggulir jendela.
+					const list = a.closest( 'ul' );
+					if ( list && list.scrollWidth > list.clientWidth ) {
+						list.scrollTo( { left: a.offsetLeft - ( list.clientWidth - a.offsetWidth ) / 2, behavior: 'smooth' } );
+					}
+				} else {
+					a.removeAttribute( 'aria-current' );
+				}
+			} );
+		};
+		links.forEach( ( a ) => a.addEventListener( 'click', () => {
+			activate( a.getAttribute( 'href' ).slice( 1 ) );
+			clickLock = Date.now();
+		} ) );
+		const spy = () => {
+			if ( Date.now() - clickLock < 900 ) {
+				return;
+			}
+			const line = detTabs.getBoundingClientRect().bottom + 40;
+			let current = sections[ 0 ];
+			sections.forEach( ( sec ) => {
+				if ( sec.getBoundingClientRect().top <= line ) {
+					current = sec;
+				}
+			} );
+			if ( window.innerHeight + window.scrollY >= document.body.scrollHeight - 4 ) {
+				current = sections[ sections.length - 1 ];
+			}
+			activate( current.id );
+			const stickyTop = parseFloat( getComputedStyle( detTabs ).top ) || 0;
+			detTabs.classList.toggle( 'is-stuck', detTabs.getBoundingClientRect().top <= stickyTop + 1 );
+		};
+		// Dibatasi ±12x per detik, tanpa requestAnimationFrame supaya tetap akurat di tab latar.
+		let last = 0;
+		let trailing;
+		window.addEventListener( 'scroll', () => {
+			const now = Date.now();
+			clearTimeout( trailing );
+			if ( now - last > 80 ) {
+				last = now;
+				spy();
+			}
+			trailing = setTimeout( spy, 120 );
+		}, { passive: true } );
+		spy();
+	}
+
+	const mobileCta = document.querySelector( '[data-mobile-cta]' );
+	if ( mobileCta ) {
+		const formEl = document.getElementById( 'form-daftar' );
+		const toggleCta = () => {
+			const r = formEl?.getBoundingClientRect();
+			const formVisible = r && r.top < window.innerHeight && r.bottom > 0;
+			mobileCta.classList.toggle( 'is-visible', window.scrollY > 500 && ! formVisible );
+		};
+		window.addEventListener( 'scroll', toggleCta, { passive: true } );
+	}
+
+	document.querySelectorAll( 'textarea[data-autogrow]' ).forEach( ( t ) => {
+		const grow = () => {
+			t.style.height = 'auto';
+			t.style.height = t.scrollHeight + 2 + 'px';
+		};
+		t.addEventListener( 'input', grow );
+	} );
+
+	/* ---------- Form pendaftaran: validasi langsung + kirim AJAX + notifikasi ---------- */
+	const msgs = {
+		valueMissing: 'Kolom ini wajib diisi.',
+		typeMismatch: 'Format email belum benar, contoh: nama@perusahaan.com',
+		patternMismatch: 'Gunakan nomor HP Indonesia, contoh: 081234567890',
+		tooShort: 'Isian terlalu pendek.',
+		rangeUnderflow: 'Nilai terlalu kecil.',
+		rangeOverflow: 'Nilai terlalu besar.',
+	};
+	const setError = ( field, message ) => {
+		const wrap = field.closest( '.field' );
+		wrap?.querySelector( '.field-error' )?.remove();
+		field.classList.toggle( 'is-invalid', !! message );
+		field.classList.toggle( 'is-valid', ! message && !! field.value );
+		if ( message ) {
+			const err = document.createElement( 'span' );
+			err.className = 'field-error';
+			err.id = 'err-' + ( field.id || field.name );
+			err.textContent = message;
+			field.setAttribute( 'aria-invalid', 'true' );
+			field.setAttribute( 'aria-describedby', err.id );
+			wrap?.appendChild( err );
+		} else {
+			field.removeAttribute( 'aria-invalid' );
+			field.removeAttribute( 'aria-describedby' );
+		}
+	};
+	const checkField = ( field ) => {
+		const key = Object.keys( msgs ).find( ( k ) => field.validity[ k ] );
+		setError( field, key ? msgs[ key ] : '' );
+		return ! key;
+	};
+	window.freshCheckFields = ( fields ) => {
+		let first = null;
+		fields.forEach( ( f ) => {
+			if ( ! checkField( f ) && ! first ) {
+				first = f;
+			}
+		} );
+		first?.focus();
+		return ! first;
+	};
+
+	document.querySelectorAll( '[data-fresh-form]' ).forEach( ( form ) => {
+		const fields = () => [ ...form.querySelectorAll( '.field input, .field textarea, .field select' ) ];
+		form.addEventListener( 'focusout', ( e ) => {
+			if ( e.target.matches( '.field input, .field textarea, .field select' ) && ( e.target.value || e.target.classList.contains( 'is-invalid' ) ) ) {
+				checkField( e.target );
+			}
+		} );
+		form.addEventListener( 'input', ( e ) => {
+			if ( e.target.classList.contains( 'is-invalid' ) ) {
+				checkField( e.target );
+			}
+		} );
+
+		form.addEventListener( 'submit', async ( e ) => {
+			e.preventDefault();
+			if ( form.dataset.beforeSubmit && ! window[ form.dataset.beforeSubmit ]?.( form ) ) {
+				return;
+			}
+			if ( ! window.freshCheckFields( fields() ) ) {
+				window.freshToast( 'error', 'Data belum lengkap', 'Periksa kolom yang ditandai merah.' );
+				return;
+			}
+			const btn = form.querySelector( '[data-submit]' );
+			const label = btn.innerHTML;
+			btn.disabled = true;
+			btn.classList.add( 'is-loading' );
+			btn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Mengirim…';
+			try {
+				const res = await fetch( form.dataset.endpoint, { method: 'POST', body: new FormData( form ), headers: { Accept: 'application/json' } } );
+				const json = await res.json();
+				if ( json.success ) {
+					window.freshToast( 'success', 'Pendaftaran terkirim', json.message );
+					form.dispatchEvent( new CustomEvent( 'fresh:success', { detail: json } ) );
+					const done = document.createElement( 'div' );
+					done.className = 'form-success';
+					done.setAttribute( 'tabindex', '-1' );
+					done.innerHTML = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.1V12a9 9 0 1 1-5.3-8.2"/><path d="m21 5-9 9-3-3"/></svg><h3>Terima kasih!</h3><p></p><button type="button" class="btn btn-outline">Kirim pendaftaran lain</button>';
+					done.querySelector( 'p' ).textContent = json.message;
+					form.hidden = true;
+					form.after( done );
+					done.focus();
+					done.querySelector( 'button' ).addEventListener( 'click', () => {
+						form.reset();
+						fields().forEach( ( f ) => f.classList.remove( 'is-valid' ) );
+						form.hidden = false;
+						done.remove();
+						form.querySelector( 'input:not([type=hidden])' )?.focus();
+					} );
+				} else {
+					Object.entries( json.errors || {} ).forEach( ( [ name, message ] ) => {
+						const f = form.querySelector( `[name="${ name }"]` );
+						if ( f ) {
+							setError( f, message );
+						}
+					} );
+					form.querySelector( '.is-invalid' )?.focus();
+					window.freshToast( 'error', 'Pendaftaran gagal dikirim', json.message || 'Silakan coba lagi.' );
+					form.dispatchEvent( new CustomEvent( 'fresh:error', { detail: json } ) );
+				}
+			} catch ( err ) {
+				window.freshToast( 'error', 'Koneksi bermasalah', 'Pendaftaran belum terkirim. Periksa koneksi internet lalu coba lagi.' );
+			} finally {
+				btn.disabled = false;
+				btn.classList.remove( 'is-loading' );
+				btn.innerHTML = label;
+			}
+		} );
+	} );
+
 	/* ---------- Animasi muncul ---------- */
 	window.freshReveal = ( root = document ) => {
 		const items = root.querySelectorAll( '[data-reveal]:not(.reveal)' );
