@@ -143,3 +143,59 @@ function fresh_footer_menu_fallback() {
 	}
 	echo '</ul>';
 }
+
+/**
+ * Judul halaman (dipakai halaman di luar desain: Artikel, Aktivitas, Tentang, Kontak).
+ * Gaya mengikuti desain: latar biru muda + lengkung dekoratif seperti bagian
+ * "Non Sertifikasi", label kecil, judul Montserrat, dan paragraf pengantar.
+ *
+ * @param string $eyebrow Label kecil di atas judul.
+ * @param string $title   Judul.
+ * @param string $lead    Paragraf pengantar (opsional).
+ */
+function fresh_page_head( $eyebrow, $title, $lead = '' ) {
+	?>
+	<section class="page-hero">
+		<div class="container">
+			<p class="page-hero-eyebrow"><?php echo esc_html( $eyebrow ); ?></p>
+			<h1 class="page-hero-title"><?php echo esc_html( $title ); ?></h1>
+			<?php if ( $lead ) : ?>
+				<p class="page-hero-lead"><?php echo esc_html( $lead ); ?></p>
+			<?php endif; ?>
+		</div>
+		<svg class="page-hero-deco" viewBox="0 0 400 260" aria-hidden="true" focusable="false"><circle cx="330" cy="250" r="150" fill="none" stroke="currentColor" stroke-width="22"/><circle cx="420" cy="150" r="150" fill="none" stroke="currentColor" stroke-width="22"/></svg>
+	</section>
+	<?php
+}
+
+/**
+ * Estimasi waktu baca (menit).
+ *
+ * @param int $post_id ID post.
+ * @return int
+ */
+function fresh_read_time( $post_id ) {
+	return max( 1, (int) ceil( str_word_count( wp_strip_all_tags( get_post_field( 'post_content', $post_id ) ) ) / 200 ) );
+}
+
+/**
+ * Pagination bulat untuk query utama (artikel).
+ */
+function fresh_main_pagination() {
+	$links = paginate_links(
+		array(
+			'type'      => 'array',
+			'prev_text' => fresh_icon( 'chev-l', 18 ),
+			'next_text' => fresh_icon( 'chev-r', 18 ),
+		)
+	);
+	if ( ! $links ) {
+		return;
+	}
+	echo '<nav class="pager" aria-label="' . esc_attr__( 'Halaman artikel', 'fresh' ) . '"><ul>';
+	foreach ( $links as $l ) {
+		$l = str_replace( array( 'prev page-numbers', 'next page-numbers', 'page-numbers current' ), array( 'pager-arrow', 'pager-arrow', 'is-current' ), $l );
+		echo '<li>' . wp_kses_post( $l ) . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput
+	}
+	echo '</ul></nav>';
+}

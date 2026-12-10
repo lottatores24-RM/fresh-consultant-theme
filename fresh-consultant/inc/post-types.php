@@ -58,6 +58,38 @@ function fresh_register_types() {
 		)
 	);
 
+	register_post_type(
+		'aktivitas',
+		array(
+			'labels'             => array(
+				'name'          => __( 'Aktivitas', 'fresh' ),
+				'singular_name' => __( 'Aktivitas', 'fresh' ),
+				'add_new_item'  => __( 'Tambah Aktivitas', 'fresh' ),
+				'edit_item'     => __( 'Ubah Aktivitas', 'fresh' ),
+			),
+			'public'             => false,
+			'show_ui'            => true,
+			'publicly_queryable' => false,
+			'menu_icon'          => 'dashicons-format-gallery',
+			'menu_position'      => 7,
+			'supports'           => array( 'title', 'excerpt', 'thumbnail' ),
+			'show_in_rest'       => true,
+		)
+	);
+	foreach ( array( '_fr_akt_lokasi', '_fr_akt_tanggal', '_fr_akt_peserta' ) as $key ) {
+		register_post_meta(
+			'aktivitas',
+			$key,
+			array(
+				'type'              => 'string',
+				'single'            => true,
+				'show_in_rest'      => true,
+				'sanitize_callback' => 'sanitize_text_field',
+				'auth_callback'     => fn( $allowed, $meta_key, $post_id ) => current_user_can( 'edit_post', $post_id ),
+			)
+		);
+	}
+
 	$taxes = array(
 		'kategori_pelatihan' => array( __( 'Kategori', 'fresh' ), 'kategori', true ),
 		'metode'             => array( __( 'Metode', 'fresh' ), 'metode', true ),

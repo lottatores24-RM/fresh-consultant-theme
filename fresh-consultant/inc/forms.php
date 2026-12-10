@@ -37,13 +37,16 @@ function fresh_form_fields() {
 /**
  * Kolom wajib per jenis form.
  *
- * @param string $form detail|daftar.
+ * @param string $form detail|daftar|kontak.
  * @return string[]
  */
 function fresh_required_fields( $form ) {
-	return 'daftar' === $form
-		? array( 'judul', 'perusahaan', 'nama', 'email', 'hp' )
-		: array( 'nama', 'perusahaan', 'email', 'hp', 'judul', 'pesan' );
+	$map = array(
+		'daftar' => array( 'judul', 'perusahaan', 'nama', 'email', 'hp' ),
+		'kontak' => array( 'nama', 'email', 'hp', 'pesan' ),
+		'detail' => array( 'nama', 'perusahaan', 'email', 'hp', 'judul', 'pesan' ),
+	);
+	return $map[ $form ] ?? $map['detail'];
 }
 
 /**
@@ -118,7 +121,8 @@ function fresh_process_form() {
 	if ( ! isset( $_POST['fresh_form_nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['fresh_form_nonce'] ), 'fresh_form' ) ) {
 		return array( 'expired', __( 'Sesi formulir kedaluwarsa. Muat ulang halaman lalu kirim kembali.', 'fresh' ), array() );
 	}
-	$form = ( isset( $_POST['form'] ) && 'daftar' === $_POST['form'] ) ? 'daftar' : 'detail';
+	$form = isset( $_POST['form'] ) ? sanitize_key( $_POST['form'] ) : 'detail';
+	$form = in_array( $form, array( 'detail', 'daftar', 'kontak' ), true ) ? $form : 'detail';
 
 	// Honeypot & waktu isi minimum: bot dianggap berhasil supaya tidak mencoba lagi.
 	$started = absint( $_POST['fresh_started'] ?? 0 );
@@ -143,7 +147,7 @@ function fresh_process_form() {
 		array(
 			'post_type'   => 'fr_pendaftaran',
 			'post_status' => 'private',
-			'post_title'  => $data['nama'] . ' — ' . $data['perusahaan'],
+			'post_title'  => $data['nama'] . ( $data['perusahaan'] ? ' — ' . $data['perusahaan'] : '' ),
 		),
 		true
 	);
@@ -153,7 +157,12 @@ function fresh_process_form() {
 	foreach ( $data as $key => $value ) {
 		update_post_meta( $post_id, '_fr_' . $key, $value );
 	}
-	update_post_meta( $post_id, '_fr_sumber', 'daftar' === $form ? __( 'Form Pendaftaran 3 Langkah', 'fresh' ) : __( 'Form Halaman Detail', 'fresh' ) );
+	$sources = array(
+		'daftar' => __( 'Form Pendaftaran 3 Langkah', 'fresh' ),
+		'kontak' => __( 'Form Kontak', 'fresh' ),
+		'detail' => __( 'Form Halaman Detail', 'fresh' ),
+	);
+	update_post_meta( $post_id, '_fr_sumber', $sources[ $form ] );
 
 	$body = '';
 	foreach ( fresh_form_fields() as $key => $f ) {
@@ -165,12 +174,15 @@ function fresh_process_form() {
 	wp_mail(
 		get_option( 'admin_email' ),
 		/* translators: %s: nama pendaftar. */
-		sprintf( __( '[Pendaftaran Pelatihan] %s', 'fresh' ), $data['nama'] ),
+		sprintf( 'kontak' === $form ? __( '[Pesan Kontak] %s', 'fresh' ) : __( '[Pendaftaran Pelatihan] %s', 'fresh' ), $data['nama'] ),
 		$body,
 		array( 'Reply-To: ' . $data['nama'] . ' <' . $data['email'] . '>' )
 	);
 
-	return array( 'ok', __( 'Terima kasih! Pendaftaran Anda sudah kami terima. Tim kami akan menghubungi Anda maksimal 1×24 jam kerja.', 'fresh' ), array() );
+	$done = 'kontak' === $form
+		? __( 'Terima kasih! Pesan Anda sudah kami terima. Tim kami akan membalas maksimal 1×24 jam kerja.', 'fresh' )
+		: __( 'Terima kasih! Pendaftaran Anda sudah kami terima. Tim kami akan menghubungi Anda maksimal 1×24 jam kerja.', 'fresh' );
+	return array( 'ok', $done, array() );
 }
 
 add_action( 'wp_ajax_fresh_form', 'fresh_ajax_form' );

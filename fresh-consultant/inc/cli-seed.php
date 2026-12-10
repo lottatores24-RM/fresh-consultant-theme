@@ -39,6 +39,8 @@ class Fresh_Seed_Command {
 		$this->seed_pelatihan( $terms );
 		$pages = $this->seed_pages();
 		$this->seed_menus( $pages, $terms );
+		$this->seed_artikel();
+		$this->seed_aktivitas();
 		update_option( 'blogdescription', 'Pelatihan & Sertifikasi K3' );
 		flush_rewrite_rules();
 		WP_CLI::success( 'Konten demo FRESH Consultant selesai dibuat.' );
@@ -298,6 +300,8 @@ class Fresh_Seed_Command {
 	 * @param array $terms Term.
 	 */
 	private function seed_menus( $pages, $terms ) {
+		update_post_meta( $pages['tentang-kami'], '_wp_page_template', 'page-tentang.php' );
+		update_post_meta( $pages['aktivitas'], '_wp_page_template', 'page-aktivitas.php' );
 		$loc = get_theme_mod( 'nav_menu_locations', array() );
 		if ( ! empty( $loc['primary'] ) && wp_get_nav_menu_object( $loc['primary'] ) ) {
 			return;
@@ -348,6 +352,107 @@ class Fresh_Seed_Command {
 				'footer'  => $foot,
 			)
 		);
+	}
+
+	/**
+	 * Tiga foto yang tersedia (dari desain) untuk artikel & aktivitas.
+	 *
+	 * @return int[]
+	 */
+	private function photos() {
+		return array_values(
+			array_filter(
+				array(
+					$this->thumb,
+					$this->import_image( FRESH_DIR . '/assets/img/hero-pelatihan.jpg', 'fresh-foto-pelatihan-kelas', 'Instruktur dan peserta berdiskusi di lokasi proyek' ),
+					$this->import_image( FRESH_DIR . '/assets/img/daftar-panel.jpg', 'fresh-foto-peserta-tablet', 'Peserta pelatihan memakai helm dan kacamata keselamatan' ),
+				)
+			)
+		);
+	}
+
+	/**
+	 * Artikel contoh seputar K3.
+	 */
+	private function seed_artikel() {
+		$cats = array();
+		foreach ( array( 'Tips K3', 'Regulasi', 'Sertifikasi' ) as $c ) {
+			$t            = term_exists( $c, 'category' );
+			$t            = $t ? $t : wp_insert_term( $c, 'category' );
+			$cats[ $c ] = (int) $t['term_id'];
+		}
+		$photos = $this->photos();
+		$items  = array(
+			array( 'apd-wajib-bekerja-di-ketinggian', '5 APD Wajib Saat Bekerja di Ketinggian', 'Tips K3', 'Bekerja di ketinggian menuntut perlengkapan yang tepat. Kenali lima alat pelindung diri yang wajib digunakan sebelum naik ke perancah atau atap.', array( 'Full body harness dengan dua lanyard, supaya pekerja tetap terhubung ke titik tambat saat berpindah posisi.', 'Helm keselamatan dengan tali dagu, karena helm tanpa tali mudah terlepas ketika pekerja terjatuh atau membungkuk.', 'Sepatu keselamatan bersol antiselip untuk menjaga pijakan pada permukaan licin atau miring.', 'Sarung tangan kerja yang memberi cengkeraman kuat saat memanjat dan memegang material.', 'Rompi reflektif agar pekerja mudah terlihat oleh operator alat berat dan rekan kerja.' ), 'Ingat: APD adalah lapisan perlindungan terakhir. Rencana kerja, pemasangan pagar pengaman, dan pemeriksaan peralatan tetap harus dilakukan sebelum pekerjaan dimulai.' ),
+			array( 'beda-ahli-k3-umum-dan-ahli-k3-listrik', 'Beda Ahli K3 Umum dan Ahli K3 Listrik: Mana yang Dibutuhkan Perusahaan Anda?', 'Sertifikasi', 'Keduanya sama-sama ditunjuk Kemnaker, tetapi ruang lingkup tugasnya berbeda. Ini cara memilih sertifikasi yang paling sesuai.', array( 'Ahli K3 Umum mengawasi penerapan K3 secara menyeluruh: identifikasi bahaya, investigasi kecelakaan, hingga penyusunan program K3 perusahaan.', 'Ahli K3 Listrik berfokus pada instalasi listrik: pemeriksaan, pengujian, dan pengawasan keselamatan sistem kelistrikan.', 'Perusahaan dengan risiko utama di area produksi umum biasanya memulai dari Ahli K3 Umum.', 'Perusahaan dengan instalasi listrik besar, seperti pabrik atau gedung bertingkat, sebaiknya juga memiliki Ahli K3 Listrik.' ), 'Konsultasikan profil risiko perusahaan Anda kepada tim kami untuk menentukan kombinasi sertifikasi yang paling efisien.' ),
+			array( 'langkah-menyusun-hiradc', 'Langkah Praktis Menyusun HIRADC untuk Pemula', 'Tips K3', 'HIRADC membantu perusahaan memetakan bahaya, menilai risiko, dan menentukan pengendalian. Berikut alur sederhananya.', array( 'Uraikan setiap aktivitas kerja menjadi langkah-langkah kecil.', 'Identifikasi bahaya pada tiap langkah, misalnya terjatuh, tersengat listrik, atau terpapar bahan kimia.', 'Nilai risiko berdasarkan kemungkinan dan keparahan dampaknya.', 'Tentukan pengendalian mengikuti hierarki: eliminasi, substitusi, rekayasa, administrasi, lalu APD.', 'Tinjau ulang HIRADC secara berkala atau setiap ada perubahan proses.' ), 'Dokumen HIRADC yang baik adalah dokumen hidup yang benar-benar dipakai di lapangan, bukan sekadar arsip.' ),
+			array( 'mengenal-smk3', 'Mengenal SMK3 dan Manfaatnya bagi Perusahaan', 'Regulasi', 'Sistem Manajemen K3 (SMK3) membantu perusahaan mengelola keselamatan secara terstruktur sekaligus memenuhi kewajiban regulasi.', array( 'SMK3 diatur dalam PP Nomor 50 Tahun 2012 tentang Penerapan Sistem Manajemen Keselamatan dan Kesehatan Kerja.', 'Penerapannya mencakup penetapan kebijakan, perencanaan, pelaksanaan, pemantauan, serta peninjauan kinerja K3.', 'Manfaatnya: angka kecelakaan menurun, produktivitas meningkat, dan kepercayaan klien bertambah.', 'Audit SMK3 dapat menjadi bukti komitmen perusahaan saat mengikuti tender.' ), 'Tim auditor kami siap mendampingi perusahaan Anda dari tahap persiapan hingga audit.' ),
+			array( 'tips-lulus-ujian-sertifikasi-kemnaker', 'Tips Lulus Ujian Sertifikasi K3 Kemnaker', 'Sertifikasi', 'Ujian sertifikasi menguji pemahaman regulasi dan praktik. Persiapan yang tepat membuat peluang lulus jauh lebih besar.', array( 'Pelajari kembali regulasi dasar, terutama UU Nomor 1 Tahun 1970 tentang Keselamatan Kerja.', 'Ikuti sesi praktik dengan sungguh-sungguh karena penilaian tidak hanya teori.', 'Kerjakan latihan soal dari modul setiap selesai materi.', 'Jaga kondisi tubuh: tidur cukup sebelum hari ujian dan datang tepat waktu.' ), 'Instruktur kami menyediakan sesi tanya jawab tambahan menjelang ujian untuk peserta yang membutuhkan.' ),
+			array( 'budaya-k3-di-tempat-kerja', 'Membangun Budaya K3 Dimulai dari Hal Kecil', 'Tips K3', 'Budaya keselamatan tidak lahir dari poster, tetapi dari kebiasaan sehari-hari yang konsisten di semua level.', array( 'Mulai rapat dengan safety talk singkat selama lima menit.', 'Apresiasi pekerja yang melaporkan kondisi tidak aman.', 'Pastikan pimpinan ikut memakai APD saat meninjau lapangan.', 'Tindak lanjuti setiap laporan agar pekerja percaya laporan mereka didengar.' ), 'Kebiasaan kecil yang dilakukan bersama-sama akan menjadi budaya yang menekan angka kecelakaan secara berkelanjutan.' ),
+		);
+		$n = 0;
+		foreach ( $items as $i => $a ) {
+			if ( get_page_by_path( $a[0], OBJECT, 'post' ) ) {
+				continue;
+			}
+			$body  = '<p>' . esc_html( $a[3] ) . '</p><h2>Poin penting</h2><ol>';
+			foreach ( $a[4] as $li ) {
+				$body .= '<li>' . esc_html( $li ) . '</li>';
+			}
+			$body .= '</ol><p>' . esc_html( $a[5] ) . '</p>';
+			$id    = wp_insert_post(
+				array(
+					'post_status'   => 'publish',
+					'post_name'     => $a[0],
+					'post_title'    => $a[1],
+					'post_excerpt'  => $a[3],
+					'post_content'  => $body,
+					'post_category' => array( $cats[ $a[2] ] ),
+					'post_date'     => gmdate( 'Y-m-d H:i:s', strtotime( '2026-12-08 09:00 -' . ( $i * 6 ) . ' days' ) ),
+				)
+			);
+			if ( $photos ) {
+				set_post_thumbnail( $id, $photos[ $i % count( $photos ) ] );
+			}
+			++$n;
+		}
+		WP_CLI::log( 'Artikel baru: ' . $n );
+	}
+
+	/**
+	 * Dokumentasi aktivitas contoh.
+	 */
+	private function seed_aktivitas() {
+		if ( wp_count_posts( 'aktivitas' )->publish ) {
+			return;
+		}
+		$photos = $this->photos();
+		$items  = array(
+			array( 'Pembinaan TKBT Tingkat 2 Batch 12', 'Yogyakarta', '2026-11-18', '24', 'Praktik bergerak horizontal dan vertikal menggunakan struktur bangunan bersama instruktur bersertifikat.' ),
+			array( 'In-House Training Ahli K3 Umum', 'Semarang', '2026-11-04', '30', 'Pelatihan khusus untuk tim HSE perusahaan konstruksi, dilanjutkan simulasi investigasi kecelakaan.' ),
+			array( 'Pelatihan Petugas P3K', 'Jakarta', '2026-10-21', '40', 'Peserta berlatih penanganan luka, pembidaian, dan resusitasi jantung paru.' ),
+			array( 'Simulasi Tanggap Darurat Kebakaran', 'Surabaya', '2026-10-07', '55', 'Latihan evakuasi dan penggunaan APAR bersama petugas peran kebakaran.' ),
+			array( 'Workshop Penyusunan HIRADC', 'Bandung', '2026-09-23', '18', 'Peserta menyusun HIRADC dari proses kerja nyata di perusahaan masing-masing.' ),
+			array( 'Uji Kompetensi Operator Forklift', 'Yogyakarta', '2026-09-09', '16', 'Uji praktik dan teori untuk calon pemegang Surat Izin Operator (SIO).' ),
+		);
+		foreach ( $items as $i => $a ) {
+			$id = wp_insert_post(
+				array(
+					'post_type'    => 'aktivitas',
+					'post_status'  => 'publish',
+					'post_title'   => $a[0],
+					'post_excerpt' => $a[4],
+					'post_date'    => $a[2] . ' 09:00:00',
+				)
+			);
+			update_post_meta( $id, '_fr_akt_lokasi', $a[1] );
+			update_post_meta( $id, '_fr_akt_tanggal', $a[2] );
+			update_post_meta( $id, '_fr_akt_peserta', $a[3] );
+			if ( $photos ) {
+				set_post_thumbnail( $id, $photos[ $i % count( $photos ) ] );
+			}
+		}
+		WP_CLI::log( 'Aktivitas: ' . count( $items ) );
 	}
 }
 

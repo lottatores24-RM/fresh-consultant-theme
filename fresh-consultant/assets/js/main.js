@@ -642,6 +642,44 @@
 		go( 1, false );
 	}
 
+	/* ---------- Galeri aktivitas: lightbox dengan tombol & panah keyboard ---------- */
+	const box = document.querySelector( '[data-lightbox]' );
+	if ( box && box.showModal ) {
+		const items = [ ...document.querySelectorAll( '[data-gallery] .akt-open' ) ];
+		const img = box.querySelector( '[data-lightbox-img]' );
+		let idx = 0;
+		let opener;
+		const show = ( i ) => {
+			idx = ( i + items.length ) % items.length;
+			const it = items[ idx ];
+			img.src = it.dataset.full;
+			img.alt = it.dataset.title;
+			box.querySelector( '[data-lightbox-title]' ).textContent = it.dataset.title;
+			box.querySelector( '[data-lightbox-caption]' ).textContent = it.dataset.caption;
+		};
+		items.forEach( ( it, i ) => it.addEventListener( 'click', () => {
+			opener = it;
+			show( i );
+			box.showModal();
+		} ) );
+		box.querySelector( '[data-lightbox-close]' ).addEventListener( 'click', () => box.close() );
+		box.querySelector( '[data-lightbox-prev]' ).addEventListener( 'click', () => show( idx - 1 ) );
+		box.querySelector( '[data-lightbox-next]' ).addEventListener( 'click', () => show( idx + 1 ) );
+		box.addEventListener( 'keydown', ( e ) => {
+			if ( 'ArrowLeft' === e.key ) {
+				show( idx - 1 );
+			} else if ( 'ArrowRight' === e.key ) {
+				show( idx + 1 );
+			}
+		} );
+		box.addEventListener( 'click', ( e ) => {
+			if ( e.target === box ) {
+				box.close();
+			}
+		} );
+		box.addEventListener( 'close', () => opener?.focus() );
+	}
+
 	/* ---------- Animasi muncul ---------- */
 	window.freshReveal = ( root = document ) => {
 		const items = root.querySelectorAll( '[data-reveal]:not(.reveal)' );

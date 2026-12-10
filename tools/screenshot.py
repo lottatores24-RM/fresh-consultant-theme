@@ -24,6 +24,10 @@ PAGES = {
     "detail": "/pelatihan/pembinaan-sertifikasi-tkbt-tingkat-2/",
     "daftar": "/pendaftaran-pelatihan/?program=21",
     "kontak": "/kontak/",
+    "artikel": "/artikel/",
+    "baca-artikel": "/apd-wajib-bekerja-di-ketinggian/",
+    "aktivitas": "/aktivitas/",
+    "tentang": "/tentang-kami/",
 }
 SIZES = {"desktop": (1440, 7000), "mobile": (390, 12000)}
 
