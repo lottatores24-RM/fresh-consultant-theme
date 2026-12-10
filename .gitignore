@@ -1,0 +1,8 @@
+# Desain asli dari HRD (milik FRESH Consultant) tidak ikut di-commit
+design-ref/
+# Akses lokal & file sementara
+AKSES_LOKAL.txt
+*.log
+*.pid
+__pycache__/
+.claude/

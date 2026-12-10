@@ -1,0 +1,16 @@
+/*
+Theme Name: FRESH Consultant
+Theme URI: https://github.com/lottatores24-RM/fresh-consultant-theme
+Author: Riki Hamdan Sucipto
+Author URI: https://github.com/lottatores24-RM
+Description: Tema WordPress custom untuk lembaga pelatihan K3, dibuat dari desain tes rekrutmen PT Arena Wisata Mandiri (halaman Program Pelatihan, Detail Pelatihan, dan Pendaftaran Pelatihan 3 langkah). Desain & brand milik FRESH Consultant / PT FRESH GALANG MANDIRI.
+Version: 0.1.0
+Requires at least: 6.4
+Tested up to: 6.9
+Requires PHP: 8.1
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: fresh
+*/
+
+/* Gaya utama ada di assets/css/main.css (di-enqueue lewat inc/setup.php). */
