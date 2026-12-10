@@ -1,21 +1,33 @@
 <?php
 /**
- * Template cadangan WordPress (dilengkapi di fase berikutnya).
+ * Template cadangan: daftar konten & halaman biasa.
  *
  * @package Fresh
  */
 
 defined( 'ABSPATH' ) || exit;
+
+get_header();
 ?>
-<!doctype html>
-<html <?php language_attributes(); ?>>
-<head>
-	<meta charset="<?php bloginfo( 'charset' ); ?>">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<?php wp_head(); ?>
-</head>
-<body <?php body_class(); ?>>
-	<main><h1><?php bloginfo( 'name' ); ?></h1></main>
-	<?php wp_footer(); ?>
-</body>
-</html>
+<section class="page-head">
+	<div class="container">
+		<h1><?php echo esc_html( is_singular() ? get_the_title() : wp_strip_all_tags( get_the_archive_title() ) ); ?></h1>
+	</div>
+</section>
+<section class="section">
+	<div class="container prose">
+		<?php
+		while ( have_posts() ) :
+			the_post();
+			if ( is_singular() ) {
+				the_content();
+			} else {
+				printf( '<h2><a href="%s">%s</a></h2>', esc_url( get_permalink() ), esc_html( get_the_title() ) );
+				the_excerpt();
+			}
+		endwhile;
+		?>
+	</div>
+</section>
+<?php
+get_footer();
