@@ -22,6 +22,65 @@
 	};
 	toggle?.addEventListener( 'click', () => setNav( ! nav.classList.contains( 'is-open' ) ) );
 
+	/* ---------- Indikator menu yang meluncur ke item yang di-hover ---------- */
+	const indicator = document.querySelector( '[data-nav-indicator]' );
+	const menu = nav?.querySelector( '.menu' );
+	if ( indicator && menu && window.matchMedia( '(min-width: 1080px)' ).matches ) {
+		const links = [ ...menu.querySelectorAll( ':scope > li > a' ) ];
+		const current = menu.querySelector( ':scope > .current-menu-item > a, :scope > .current-menu-ancestor > a, :scope > .current_page_item > a' );
+		const moveTo = ( a ) => {
+			if ( ! a ) {
+				indicator.classList.remove( 'is-visible' );
+				return;
+			}
+			const n = nav.getBoundingClientRect();
+			const r = a.getBoundingClientRect();
+			const textW = a.firstChild?.nodeType === 3 ? ( () => {
+				const range = document.createRange();
+				range.selectNodeContents( a.firstChild );
+				return range.getBoundingClientRect().width;
+			} )() : r.width;
+			indicator.style.width = textW + 'px';
+			indicator.style.transform = `translate(${ r.left - n.left }px, ${ r.bottom - n.top + 4 }px)`;
+			indicator.classList.add( 'is-visible' );
+		};
+		links.forEach( ( a ) => {
+			a.addEventListener( 'mouseenter', () => moveTo( a ) );
+			a.addEventListener( 'focus', () => moveTo( a ) );
+		} );
+		menu.addEventListener( 'mouseleave', () => moveTo( current ) );
+		window.addEventListener( 'resize', () => moveTo( current ) );
+		document.fonts?.ready.then( () => moveTo( current ) );
+	}
+
+	/* ---------- Foto hero ikut kursor (parallax) + cahaya ---------- */
+	const hero = document.querySelector( '[data-hero]' );
+	const canHover = window.matchMedia( '(hover: hover) and (pointer: fine)' ).matches;
+	const calm = window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+	if ( hero && canHover && ! calm ) {
+		const media = hero.querySelector( '.pel-hero-media' );
+		const text = hero.querySelector( '[data-hero-text]' );
+		let frame;
+		hero.addEventListener( 'mousemove', ( e ) => {
+			cancelAnimationFrame( frame );
+			frame = requestAnimationFrame( () => {
+				const r = hero.getBoundingClientRect();
+				const x = ( e.clientX - r.left ) / r.width - 0.5;
+				const y = ( e.clientY - r.top ) / r.height - 0.5;
+				hero.style.setProperty( '--mx', ( x + 0.5 ) * 100 + '%' );
+				hero.style.setProperty( '--my', ( y + 0.5 ) * 100 + '%' );
+				media.style.transform = `translate(${ -x * 22 }px, ${ -y * 14 }px) rotateX(${ y * 2 }deg) rotateY(${ -x * 2 }deg)`;
+				text.style.transform = `translate(${ x * 8 }px, ${ y * 6 }px)`;
+			} );
+		} );
+		hero.addEventListener( 'mouseenter', () => hero.classList.add( 'is-hovering' ) );
+		hero.addEventListener( 'mouseleave', () => {
+			hero.classList.remove( 'is-hovering' );
+			media.style.transform = '';
+			text.style.transform = '';
+		} );
+	}
+
 	/* ---------- Overlay pencarian ---------- */
 	const sToggle = document.querySelector( '[data-search-toggle]' );
 	const sOverlay = document.querySelector( '[data-search-overlay]' );

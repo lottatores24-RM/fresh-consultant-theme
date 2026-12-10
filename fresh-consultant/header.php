@@ -32,6 +32,7 @@ $fresh_overlay = fresh_header_overlay();
 		</a>
 
 		<nav class="main-nav" id="menu-utama" aria-label="<?php esc_attr_e( 'Menu utama', 'fresh' ); ?>" data-nav>
+			<span class="nav-indicator" aria-hidden="true" data-nav-indicator></span>
 			<?php
 			wp_nav_menu(
 				array(

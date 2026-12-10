@@ -16,9 +16,12 @@ $fresh_f   = fresh_parse_filters( $_GET ); // phpcs:ignore WordPress.Security.No
 $fresh_res = fresh_render_results( $fresh_f );
 ?>
 
-<section class="pel-hero">
-	<img class="pel-hero-bg" src="<?php echo esc_url( fresh_img( 'hero-pelatihan.jpg' ) ); ?>" alt="" width="1920" height="864" fetchpriority="high">
-	<div class="container pel-hero-inner">
+<section class="pel-hero" data-hero>
+	<div class="pel-hero-media" aria-hidden="true">
+		<img class="pel-hero-bg" src="<?php echo esc_url( fresh_img( 'hero-pelatihan.jpg' ) ); ?>" alt="" width="1920" height="864" fetchpriority="high">
+	</div>
+	<span class="pel-hero-light" aria-hidden="true"></span>
+	<div class="container pel-hero-inner" data-hero-text>
 		<p class="pel-hero-eyebrow"><?php esc_html_e( 'Program Pelatihan', 'fresh' ); ?></p>
 		<h1 class="pel-hero-title"><?php esc_html_e( 'Kembangkan Kompetensi, Siapkan Diri untuk Tantangan Profesional', 'fresh' ); ?></h1>
 	</div>

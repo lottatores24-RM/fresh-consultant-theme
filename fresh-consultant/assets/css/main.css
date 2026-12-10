@@ -66,6 +66,15 @@ button, input, select, textarea { font: inherit; }
 .btn-primary { background: var(--blue); color: #fff; }
 .btn-primary:hover { background: var(--blue-600); color: #fff; box-shadow: 0 8px 20px -8px rgba(29, 78, 163, .7); }
 .btn-primary:active { transform: translateY(1px); }
+.btn-primary { position: relative; overflow: hidden; isolation: isolate; }
+.btn-primary::after {
+	content: ""; position: absolute; inset: 0; z-index: -1; transform: translateX(-120%) skewX(-20deg);
+	background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .35), transparent); transition: transform .6s var(--ease);
+}
+.btn-primary:hover::after { transform: translateX(120%) skewX(-20deg); }
+.btn-primary:hover { transform: translateY(-1px); }
+.search-toggle .icon { transition: transform .3s var(--ease); }
+.search-toggle:hover .icon { transform: scale(1.15) rotate(-12deg); }
 .btn-outline { border-color: var(--line); background: #fff; color: var(--ink); }
 .btn-outline:hover { border-color: var(--blue); color: var(--blue); }
 .btn-lg { min-height: 48px; padding: 12px 28px; }
@@ -92,6 +101,7 @@ button, input, select, textarea { font: inherit; }
 .menu a:hover, .menu .current-menu-item > a, .menu .current-menu-ancestor > a, .menu .current_page_item > a { color: var(--blue); }
 .header-actions { display: flex; align-items: center; gap: 16px; margin-left: auto; }
 .nav-cta-mobile { display: none; }
+.nav-indicator { display: none; }
 
 /* Header transparan di atas hero */
 .site-header.is-overlay { position: fixed; inset: 0 0 auto; background: transparent; }
@@ -121,7 +131,20 @@ button, input, select, textarea { font: inherit; }
 	.main-nav { padding-left: 36px; }
 	.menu { display: flex; align-items: center; gap: 40px; }
 	.menu > li { position: relative; }
-	.menu > li > a { padding: 8px 0; }
+	.menu > li > a { padding: 8px 0; transition: color .25s, transform .25s var(--ease); }
+	.menu > li > a:hover { transform: translateY(-2px); }
+	.main-nav { position: relative; }
+	.nav-indicator {
+		display: block; position: absolute; left: 0; top: 0; height: 3px; width: 0; border-radius: 3px; background: var(--blue);
+		opacity: 0; pointer-events: none; transition: transform .35s var(--ease), width .35s var(--ease), opacity .25s;
+	}
+	.nav-indicator.is-visible { opacity: 1; }
+	.site-header.is-overlay:not(.is-scrolled) .nav-indicator { background: #fff; box-shadow: 0 0 12px rgba(255, 255, 255, .6); }
+	.nav-indicator::after {
+		content: ""; position: absolute; left: 50%; top: -34px; width: 70px; height: 40px; transform: translateX(-50%);
+		background: radial-gradient(closest-side, rgba(29, 78, 163, .14), transparent); border-radius: 50%;
+	}
+	.site-header.is-overlay:not(.is-scrolled) .nav-indicator::after { background: radial-gradient(closest-side, rgba(255, 255, 255, .16), transparent); }
 	.menu > li:hover > a::after, .menu > li:focus-within > a::after { transform: rotate(180deg); }
 	.sub-menu {
 		position: absolute; top: calc(100% + 10px); left: -16px; min-width: 240px; background: #fff;
@@ -214,8 +237,20 @@ button, input, select, textarea { font: inherit; }
 /* ==========================================================================
    Halaman Program Pelatihan (desain 1.1)
    ========================================================================== */
-.pel-hero { position: relative; height: 648px; color: #fff; overflow: hidden; background: var(--navy); isolation: isolate; }
-.pel-hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; z-index: -1; }
+.pel-hero { position: relative; height: 648px; color: #fff; overflow: hidden; background: var(--navy); isolation: isolate; perspective: 1200px; }
+.pel-hero-media { position: absolute; inset: -24px; z-index: -2; will-change: transform; transition: transform .6s var(--ease); }
+.pel-hero-bg { width: 100%; height: 100%; object-fit: cover; object-position: center top; transform: scale(1.04); animation: heroIn 1.6s var(--ease) both; }
+@keyframes heroIn { from { transform: scale(1.12); filter: brightness(.6); } to { transform: scale(1.04); filter: none; } }
+.pel-hero-light {
+	position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .5s;
+	background: radial-gradient(480px circle at var(--mx, 50%) var(--my, 50%), rgba(150, 190, 255, .32), rgba(29, 78, 163, .12) 42%, transparent 72%);
+	mix-blend-mode: screen;
+}
+.pel-hero.is-hovering .pel-hero-light { opacity: 1; }
+.pel-hero-inner { transition: transform .6s var(--ease); }
+.pel-hero-eyebrow, .pel-hero-title { animation: riseIn .9s var(--ease) both; }
+.pel-hero-title { animation-delay: .12s; }
+@keyframes riseIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 .pel-hero-inner { padding-top: 320px; }
 .pel-hero-eyebrow { font: 500 18px/1.6 var(--font-head); margin: 0 0 4px; }
 .pel-hero-title {
