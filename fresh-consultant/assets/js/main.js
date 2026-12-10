@@ -497,6 +497,151 @@
 		} );
 	} );
 
+	/* ---------- Pendaftaran 3 langkah ---------- */
+	const reg = document.querySelector( '[data-reg-form]' );
+	if ( reg ) {
+		const steps = [ ...reg.querySelectorAll( '[data-step]' ) ];
+		const bars = [ ...document.querySelectorAll( '[data-bar]' ) ];
+		const countEl = document.querySelector( '[data-step-count]' );
+		const nameEl = document.querySelector( '[data-step-name]' );
+		const prev = reg.querySelector( '[data-prev]' );
+		const next = reg.querySelector( '[data-next]' );
+		const submit = reg.querySelector( '[data-submit]' );
+		const summary = reg.querySelector( '[data-summary]' );
+		const judul = reg.querySelector( '[data-judul]' );
+		const pid = reg.querySelector( '[data-pelatihan-id]' );
+		const KEY = 'fresh-pendaftaran-draft';
+		let current = 1;
+
+		const fieldsOf = ( n ) => [ ...steps[ n - 1 ].querySelectorAll( '.field input, .field textarea' ) ];
+		const labelOf = ( f ) => f.closest( '.field' )?.querySelector( 'label' )?.childNodes[ 0 ]?.textContent.trim() || f.name;
+
+		const buildSummary = () => {
+			summary.innerHTML = '';
+			[ 1, 2 ].forEach( ( n ) => fieldsOf( n ).forEach( ( f ) => {
+				const dt = document.createElement( 'dt' );
+				dt.textContent = labelOf( f );
+				const dd = document.createElement( 'dd' );
+				const val = document.createElement( 'span' );
+				val.textContent = f.value || '—';
+				const edit = document.createElement( 'button' );
+				edit.type = 'button';
+				edit.className = 'link-btn';
+				edit.textContent = 'Ubah';
+				edit.addEventListener( 'click', () => {
+					go( n );
+					f.focus();
+				} );
+				dd.append( val, edit );
+				summary.append( dt, dd );
+			} ) );
+		};
+
+		const go = ( n, focus = true ) => {
+			const back = n < current;
+			current = n;
+			steps.forEach( ( s, i ) => {
+				const on = i + 1 === n;
+				s.classList.toggle( 'is-active', on );
+				s.classList.toggle( 'from-left', on && back );
+				s.disabled = false;
+			} );
+			bars.forEach( ( b, i ) => b.classList.toggle( 'is-done', i < n ) );
+			countEl.textContent = `Langkah ${ n } dari ${ steps.length }`;
+			nameEl.textContent = steps[ n - 1 ].dataset.name;
+			prev.hidden = 1 === n;
+			next.hidden = n === steps.length;
+			submit.hidden = n !== steps.length;
+			if ( n === steps.length ) {
+				buildSummary();
+			}
+			if ( focus ) {
+				steps[ n - 1 ].querySelector( 'input, textarea' )?.focus( { preventScroll: true } );
+			}
+			const top = reg.closest( '.reg-card' ).getBoundingClientRect().top;
+			if ( top < 0 ) {
+				reg.closest( '.reg-card' ).scrollIntoView( { behavior: 'smooth', block: 'start' } );
+			}
+		};
+
+		next.addEventListener( 'click', () => {
+			if ( window.freshCheckFields( fieldsOf( current ) ) ) {
+				go( current + 1 );
+			} else {
+				window.freshToast( 'error', 'Lengkapi dulu langkah ini', 'Periksa kolom yang ditandai merah.' );
+			}
+		} );
+		prev.addEventListener( 'click', () => go( current - 1 ) );
+		// Enter di langkah 1–2 = lanjut, bukan kirim.
+		reg.addEventListener( 'keydown', ( e ) => {
+			if ( 'Enter' === e.key && 'INPUT' === e.target.tagName && current < steps.length ) {
+				e.preventDefault();
+				next.click();
+			}
+		} );
+		// Sebelum kirim: semua langkah wajib valid; kalau ada yang salah, buka langkahnya.
+		window.freshRegBeforeSubmit = () => {
+			for ( let n = 1; n <= steps.length; n++ ) {
+				const bad = fieldsOf( n ).find( ( f ) => ! f.validity.valid );
+				if ( bad ) {
+					go( n );
+					window.freshCheckFields( fieldsOf( n ) );
+					return false;
+				}
+			}
+			return true;
+		};
+
+		// Cocokkan judul dengan pelatihan yang ada (isi ID tersembunyi).
+		judul?.addEventListener( 'input', () => {
+			const opt = [ ...document.querySelectorAll( '#reg-judul-list option' ) ].find( ( o ) => o.value === judul.value );
+			pid.value = opt ? opt.dataset.id : '';
+		} );
+
+		// Simpan draf di perangkat pengguna supaya isian tidak hilang saat halaman dimuat ulang.
+		const note = reg.querySelector( '[data-draft-note]' );
+		const save = () => {
+			const data = {};
+			reg.querySelectorAll( '.field input, .field textarea' ).forEach( ( f ) => {
+				data[ f.name ] = f.value;
+			} );
+			data._step = current;
+			try {
+				localStorage.setItem( KEY, JSON.stringify( data ) );
+			} catch ( err ) {}
+		};
+		reg.addEventListener( 'input', save );
+		try {
+			const draft = JSON.parse( localStorage.getItem( KEY ) || 'null' );
+			if ( draft && Object.entries( draft ).some( ( [ k, v ] ) => '_step' !== k && v ) ) {
+				reg.querySelectorAll( '.field input, .field textarea' ).forEach( ( f ) => {
+					if ( draft[ f.name ] && ! ( 'judul' === f.name && f.value ) ) {
+						f.value = draft[ f.name ];
+					}
+				} );
+				judul?.dispatchEvent( new Event( 'input' ) );
+				note.hidden = false;
+			}
+		} catch ( err ) {}
+		reg.querySelector( '[data-draft-clear]' )?.addEventListener( 'click', () => {
+			localStorage.removeItem( KEY );
+			reg.reset();
+			note.hidden = true;
+			reg.querySelectorAll( '.is-invalid, .is-valid' ).forEach( ( f ) => f.classList.remove( 'is-invalid', 'is-valid' ) );
+			reg.querySelectorAll( '.field-error' ).forEach( ( e ) => e.remove() );
+			go( 1 );
+		} );
+		reg.addEventListener( 'fresh:success', () => {
+			localStorage.removeItem( KEY );
+			bars.forEach( ( b ) => b.classList.add( 'is-done' ) );
+			countEl.textContent = 'Selesai';
+			nameEl.textContent = 'Pendaftaran terkirim';
+		} );
+		reg.addEventListener( 'reset', () => setTimeout( () => go( 1 ) ) );
+
+		go( 1, false );
+	}
+
 	/* ---------- Animasi muncul ---------- */
 	window.freshReveal = ( root = document ) => {
 		const items = root.querySelectorAll( '[data-reveal]:not(.reveal)' );

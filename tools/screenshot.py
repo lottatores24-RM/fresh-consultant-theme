@@ -22,7 +22,7 @@ PAGES = {
     "beranda": "/",
     "pelatihan": "/pelatihan/",
     "detail": "/pelatihan/pembinaan-sertifikasi-tkbt-tingkat-2/",
-    "daftar": "/pendaftaran-pelatihan/",
+    "daftar": "/pendaftaran-pelatihan/?program=21",
     "kontak": "/kontak/",
 }
 SIZES = {"desktop": (1440, 7000), "mobile": (390, 12000)}
@@ -32,8 +32,8 @@ def crop_bottom(path: Path) -> None:
     """Buang area putih kosong di bawah footer (baris yang rata-ratanya putih)."""
     import numpy as np
     img = Image.open(path).convert("RGB")
-    a = np.asarray(img)[:, : int(img.width * 0.7)].mean(axis=(1, 2))
-    rows = np.where(a < 252)[0]
+    a = np.asarray(img)[:, : int(img.width * 0.7)].astype(int).mean(axis=(1, 2))
+    rows = np.where(np.abs(a - a[-1]) > 2)[0]  # baris yang berbeda dari latar kosong di bawah
     if len(rows):
         img.crop((0, 0, img.width, int(rows[-1]) + 1)).save(path, optimize=True)
 

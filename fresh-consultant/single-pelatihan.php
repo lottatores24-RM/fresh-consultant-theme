@@ -39,7 +39,7 @@ while ( have_posts() ) :
 		),
 		fn( $t ) => $t[1]
 	);
-	$fresh_daftar = add_query_arg( 'pelatihan', $fresh_id, home_url( '/pendaftaran-pelatihan/' ) );
+	$fresh_daftar = add_query_arg( 'program', $fresh_id, home_url( '/pendaftaran-pelatihan/' ) );
 	?>
 
 	<section class="det-hero">

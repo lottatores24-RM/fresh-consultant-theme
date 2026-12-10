@@ -51,6 +51,7 @@ p { margin: 0 0 1em; }
 button, input, select, textarea { font: inherit; }
 :focus-visible { outline: 3px solid rgba(29, 78, 163, .45); outline-offset: 2px; border-radius: 6px; }
 
+[hidden] { display: none !important; }
 .container { width: min(100% - 40px, var(--container)); margin-inline: auto; }
 .screen-reader-text { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip-link { position: absolute; left: 16px; top: -80px; z-index: 200; background: var(--blue); color: #fff; padding: 10px 16px; border-radius: 8px; }
@@ -296,7 +297,7 @@ button, input, select, textarea { font: inherit; }
 .filter-opt:has(input:focus-visible) { outline: 2px solid var(--blue); }
 .filter-reset { font: 500 15px var(--font-head); padding: 0 6px; }
 .result-count { margin: 16px 0 -16px; color: var(--muted); font-size: 14px; }
-.result-count[hidden] { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.result-count[hidden] { display: block !important; position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 .pel-results { position: relative; transition: opacity .2s; }
 .pel-results.is-loading { opacity: .45; pointer-events: none; }
@@ -495,3 +496,66 @@ button, input, select, textarea { font: inherit; }
 .admin-bar .det-tabs { top: calc(var(--header-h) + 32px); }
 @media (max-width: 782px) { .admin-bar .site-header, .admin-bar .site-header.is-overlay { top: 46px; } .admin-bar .det-tabs { top: calc(var(--header-h) + 46px); } }
 @media (max-width: 600px) { .admin-bar .site-header { top: 0; } .admin-bar .det-tabs { top: var(--header-h); } }
+
+/* ==========================================================================
+   Pendaftaran Pelatihan 3 langkah (desain 1.3)
+   ========================================================================== */
+.page-template-page-pendaftaran { background: var(--bg-soft); }
+.page-template-page-pendaftaran .site-header:not(.is-scrolled) { background: var(--bg-soft); }
+.reg { padding: 110px 0 138px; }
+.reg-card { display: grid; grid-template-columns: 377px minmax(0, 1fr); min-height: 530px; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+.reg-panel {
+	padding: 26px 24px; color: #fff; background: #0d2a63 center bottom / cover no-repeat;
+	animation: fadeScale .8s var(--ease) both;
+}
+.reg-panel h1 { color: #fff; font: 600 32px/1.4 var(--font-head); margin: 0 0 8px; max-width: 230px; }
+.reg-panel p { margin: 0; font: 400 18px/1.4 var(--font-body); }
+.reg-main { padding: 50px 23px 48px 24px; display: flex; flex-direction: column; }
+.reg-title { font: 600 24px/1.3 var(--font-head); color: var(--ink); margin: 0 0 16px; }
+.reg-progress { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+.reg-bar { position: relative; height: 5px; border-radius: 5px; background: #e5e7eb; overflow: hidden; }
+.reg-bar::after { content: ""; position: absolute; inset: 0; background: var(--green); border-radius: 5px; transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease); }
+.reg-bar.is-done::after { transform: scaleX(1); }
+.reg-status { display: flex; justify-content: space-between; gap: 12px; margin: 14px 0 0; color: #9ca3af; font: 400 14px var(--font-body); }
+.reg-form { display: flex; flex-direction: column; flex: 1; margin-top: 30px; }
+.reg-step { border: 0; margin: 0; padding: 0; min-width: 0; }
+.js .reg-step { display: none; }
+.js .reg-step.is-active { display: block; animation: stepIn .45s var(--ease) both; }
+.js .reg-step.is-active.from-left { animation-name: stepInLeft; }
+@keyframes stepIn { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes stepInLeft { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+.reg-legend { width: 100%; padding: 0 0 14px; margin-bottom: 24px; border-bottom: 1px solid #d1d5db; font: 600 18px/1.3 var(--font-head); color: var(--blue); }
+.reg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+.reg-grid .field-wide { grid-column: 1 / -1; }
+.reg-form .field { margin-bottom: 20px; }
+.reg-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: auto; padding-top: 20px; }
+.reg-next, .reg-back { height: 48px; padding: 0 18px 0 20px; font-size: 15px; }
+.reg-back { padding: 0 20px 0 14px; margin-right: auto; }
+.reg-next .icon, .reg-back .icon { transition: transform .25s var(--ease); }
+.reg-next:hover .icon { transform: translateX(3px); }
+.reg-back:hover .icon { transform: translateX(-3px); }
+.reg-summary { display: grid; grid-template-columns: 180px 1fr; margin: 4px 0 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 14px; }
+.reg-summary dt, .reg-summary dd { margin: 0; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+.reg-summary dt { background: var(--bg-soft); color: var(--muted); }
+.reg-summary dd { color: var(--ink); font-weight: 500; display: flex; justify-content: space-between; gap: 8px; }
+.reg-summary dt:last-of-type, .reg-summary dd:last-of-type { border-bottom: 0; }
+.reg-summary .link-btn { font-weight: 500; }
+.reg-draft { display: flex; align-items: center; gap: 6px; margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+.link-btn { border: 0; background: none; padding: 0; color: var(--blue); font: inherit; cursor: pointer; text-decoration: underline; }
+.reg-main .form-success { margin: auto 0; }
+
+@media (max-width: 960px) {
+	.reg { padding: 32px 0 64px; }
+	.reg-card { grid-template-columns: 1fr; }
+	.reg-panel { min-height: 220px; background-position: center 30%; }
+	.reg-panel h1 { font-size: 26px; max-width: none; }
+	.reg-main { padding: 28px 20px; }
+}
+@media (max-width: 600px) {
+	.reg-grid { grid-template-columns: 1fr; }
+	.reg-title { font-size: 20px; }
+	.reg-summary { grid-template-columns: 1fr; }
+	.reg-summary dt { border-bottom: 0; padding-bottom: 2px; }
+	.reg-actions .btn { flex: 1; }
+	.reg-back { margin-right: 0; }
+}
