@@ -29,7 +29,7 @@ PAGES = {
     "aktivitas": "/aktivitas/",
     "tentang": "/tentang-kami/",
 }
-SIZES = {"desktop": (1440, 7000), "mobile": (390, 12000)}
+SIZES = {"desktop": (1440, 7000), "tablet": (768, 9000), "mobile": (390, 12000)}
 
 
 def crop_bottom(path: Path) -> None:
@@ -60,7 +60,7 @@ def shoot(name: str, path: str, size: str) -> Path:
     out.unlink(missing_ok=True)
     for _attempt in range(2):
       subprocess.run(
-        [EDGE, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={PROFILE}", "--no-first-run", f"--window-size={max(w, 600)},{h}",
+        [EDGE, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={PROFILE}", "--no-first-run", "--force-prefers-reduced-motion", f"--window-size={max(w, 600)},{h}",
          "--virtual-time-budget=20000", f"--screenshot={out}", url],
         check=True, capture_output=True, timeout=120,
       )
