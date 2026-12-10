@@ -469,7 +469,7 @@
 				const res = await fetch( form.dataset.endpoint, { method: 'POST', body: new FormData( form ), headers: { Accept: 'application/json' } } );
 				const json = await res.json();
 				if ( json.success ) {
-					window.freshToast( 'success', 'Pendaftaran terkirim', json.message );
+					window.freshToast( 'success', 'kontak' === form.querySelector( '[name=form]' )?.value ? 'Pesan terkirim' : 'Pendaftaran terkirim', json.message );
 					form.dispatchEvent( new CustomEvent( 'fresh:success', { detail: json } ) );
 					const done = document.createElement( 'div' );
 					done.className = 'form-success';

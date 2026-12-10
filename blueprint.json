@@ -1,0 +1,55 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "FRESH Consultant: demo tema WordPress pelatihan K3",
+		"author": "lottatores24-RM",
+		"description": "Memasang tema FRESH Consultant dan mengisi 31 program pelatihan, halaman, menu, artikel, dan aktivitas contoh."
+	},
+	"landingPage": "/",
+	"preferredVersions": {
+		"php": "8.3",
+		"wp": "latest"
+	},
+	"features": {
+		"networking": true
+	},
+	"login": true,
+	"steps": [
+		{
+			"step": "setSiteOptions",
+			"options": {
+				"blogname": "FRESH Consultant",
+				"blogdescription": "Pelatihan & Sertifikasi K3",
+				"timezone_string": "Asia/Jakarta",
+				"date_format": "j F Y",
+				"permalink_structure": "/%postname%/"
+			}
+		},
+		{
+			"step": "setSiteLanguage",
+			"language": "id_ID"
+		},
+		{
+			"step": "installTheme",
+			"themeData": {
+				"resource": "url",
+				"url": "https://raw.githubusercontent.com/lottatores24-RM/fresh-consultant-theme/main/dist/fresh-consultant.zip"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp post delete 1 2 --force"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp fresh seed"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp rewrite flush"
+		}
+	]
+}
