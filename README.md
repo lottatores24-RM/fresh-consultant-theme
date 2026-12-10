@@ -207,7 +207,8 @@ Tes ini mengizinkan pemakaian AI dengan syarat dijelaskan. Saya memakai **Claude
 
 **Yang saya kerjakan sendiri:**
 - Menentukan alur kerja: roadmap dulu, daftar fitur disetujui, baru dieksekusi per fase, dan di-push bertahap setelah saya cek.
-- Mengecek hasil di browser dibandingkan dengan desain, lalu memberi masukan:
+- Mengecek tiap fase: membandingkan halaman Program, Detail, dan footer dengan desain; mencoba filter, pencarian, menu HP, dan form; login ke wp-admin lalu menambah/mengubah pelatihan.
+- Dari pengecekan itu, saya memberi masukan:
   - Meminta animasi hover di menu dan efek pada foto hero, lalu meminta dibuat lebih lembut.
   - Menilai tampilan wp-admin kurang profesional, lalu meminta dibuat lebih mudah dipahami.
   - Menemukan bug tombol "Daftar Pelatihan Sekarang" yang malah membuka arsip. Penyebabnya: parameter `?pelatihan=` bentrok dengan query var WordPress.
