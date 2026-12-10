@@ -27,8 +27,8 @@ $fresh_overlay = fresh_header_overlay();
 <header class="site-header<?php echo $fresh_overlay ? ' is-overlay' : ''; ?>" data-header>
 	<div class="container header-inner">
 		<a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>">
-			<img class="brand-logo brand-logo--color" src="<?php echo esc_url( fresh_img( 'logo-fresh.png' ) ); ?>" width="127" height="64" alt="">
-			<img class="brand-logo brand-logo--white" src="<?php echo esc_url( fresh_img( 'logo-fresh-white.png' ) ); ?>" width="127" height="64" alt="">
+			<img class="brand-logo brand-logo--color" src="<?php echo esc_url( fresh_img( 'logo-fresh.png' ) ); ?>" width="127" height="68" alt="">
+			<img class="brand-logo brand-logo--white" src="<?php echo esc_url( fresh_img( 'logo-fresh-white.png' ) ); ?>" width="127" height="70" alt="">
 		</a>
 
 		<nav class="main-nav" id="menu-utama" aria-label="<?php esc_attr_e( 'Menu utama', 'fresh' ); ?>" data-nav>

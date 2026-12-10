@@ -20,6 +20,7 @@ require FRESH_DIR . '/inc/post-types.php';     // CPT pelatihan & pendaftaran, t
 require FRESH_DIR . '/inc/meta.php';           // Field detail pelatihan.
 require FRESH_DIR . '/inc/archive.php';        // Pencarian, filter, pengelompokan, AJAX.
 require FRESH_DIR . '/inc/forms.php';          // Form pendaftaran: validasi, keamanan, simpan, notifikasi.
+require FRESH_DIR . '/inc/seo.php';            // Meta description, Open Graph, JSON-LD Course.
 require FRESH_DIR . '/inc/admin.php';          // Tampilan admin yang mudah dipahami.
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {

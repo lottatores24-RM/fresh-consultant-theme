@@ -69,7 +69,7 @@ $fresh_akt = new WP_Query(
 	<button type="button" class="lightbox-close icon-btn" data-lightbox-close aria-label="<?php esc_attr_e( 'Tutup', 'fresh' ); ?>"><?php echo fresh_icon( 'close', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></button>
 	<button type="button" class="lightbox-nav is-prev icon-btn" data-lightbox-prev aria-label="<?php esc_attr_e( 'Sebelumnya', 'fresh' ); ?>"><?php echo fresh_icon( 'chev-l', 22 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></button>
 	<figure>
-		<img src="" alt="" data-lightbox-img>
+		<img alt="" data-lightbox-img>
 		<figcaption><strong data-lightbox-title></strong><span data-lightbox-caption></span></figcaption>
 	</figure>
 	<button type="button" class="lightbox-nav is-next icon-btn" data-lightbox-next aria-label="<?php esc_attr_e( 'Berikutnya', 'fresh' ); ?>"><?php echo fresh_icon( 'chev-r', 22 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></button>

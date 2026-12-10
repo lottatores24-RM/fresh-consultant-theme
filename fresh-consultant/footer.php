@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 <footer class="site-footer">
 	<div class="container footer-top">
 		<div class="footer-company">
-			<img class="footer-logo" src="<?php echo esc_url( fresh_img( 'logo-fresh-white.png' ) ); ?>" width="127" height="66" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" loading="lazy">
+			<img class="footer-logo" src="<?php echo esc_url( fresh_img( 'logo-fresh-white.png' ) ); ?>" width="127" height="70" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" loading="lazy">
 			<h2 class="footer-company-name"><?php echo esc_html( fresh_opt( 'fresh_company' ) ); ?></h2>
 			<p class="footer-address"><?php echo esc_html( fresh_opt( 'fresh_address' ) ); ?></p>
 			<div class="footer-badges">

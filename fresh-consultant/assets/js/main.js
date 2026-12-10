@@ -304,7 +304,17 @@
 			const group = a.closest( '[data-group]' )?.dataset.group;
 			load( new URL( a.href ).searchParams, { scrollTo: group } );
 		} );
-		window.addEventListener( 'popstate', () => load( new URLSearchParams( location.search ), { push: false } ) );
+		// Tombol back/forward: samakan isian form & label chip dengan URL, lalu muat hasil.
+		window.addEventListener( 'popstate', () => {
+			const params = new URLSearchParams( location.search );
+			form.querySelectorAll( 'input[type=radio]' ).forEach( ( r ) => {
+				const v = params.get( r.name ) || ( 'urut' === r.name ? 'terbaru' : '' );
+				r.checked = r.value === v;
+			} );
+			form.querySelector( '[data-search-input]' ).value = params.get( 'cari' ) || '';
+			syncLabels();
+			load( params, { push: false } );
+		} );
 	}
 
 	/* ---------- Detail: tab menempel + penanda bagian yang sedang dibaca ---------- */
@@ -344,7 +354,7 @@
 					current = sec;
 				}
 			} );
-			if ( window.innerHeight + window.scrollY >= document.body.scrollHeight - 4 ) {
+			if ( window.scrollY > 0 && window.innerHeight + window.scrollY >= document.body.scrollHeight - 4 ) {
 				current = sections[ sections.length - 1 ];
 			}
 			activate( current.id );
