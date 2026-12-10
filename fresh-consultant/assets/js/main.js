@@ -60,24 +60,43 @@
 	if ( hero && canHover && ! calm ) {
 		const media = hero.querySelector( '.pel-hero-media' );
 		const text = hero.querySelector( '[data-hero-text]' );
-		let frame;
+		// Posisi target dari kursor, lalu didekati pelan-pelan (lerp) supaya gerakan halus.
+		const target = { x: 0, y: 0 };
+		const now = { x: 0, y: 0 };
+		let running = false;
+		const tick = () => {
+			now.x += ( target.x - now.x ) * 0.06;
+			now.y += ( target.y - now.y ) * 0.06;
+			media.style.transform = `translate(${ -now.x * 10 }px, ${ -now.y * 6 }px) rotateX(${ now.y * 0.8 }deg) rotateY(${ -now.x * 0.8 }deg)`;
+			text.style.transform = `translate(${ now.x * 3 }px, ${ now.y * 2 }px)`;
+			hero.style.setProperty( '--mx', ( now.x + 0.5 ) * 100 + '%' );
+			hero.style.setProperty( '--my', ( now.y + 0.5 ) * 100 + '%' );
+			if ( Math.abs( target.x - now.x ) > 0.001 || Math.abs( target.y - now.y ) > 0.001 ) {
+				requestAnimationFrame( tick );
+			} else {
+				running = false;
+			}
+		};
+		const start = () => {
+			if ( ! running ) {
+				running = true;
+				requestAnimationFrame( tick );
+			}
+		};
+		media.style.transition = 'none';
+		text.style.transition = 'none';
 		hero.addEventListener( 'mousemove', ( e ) => {
-			cancelAnimationFrame( frame );
-			frame = requestAnimationFrame( () => {
-				const r = hero.getBoundingClientRect();
-				const x = ( e.clientX - r.left ) / r.width - 0.5;
-				const y = ( e.clientY - r.top ) / r.height - 0.5;
-				hero.style.setProperty( '--mx', ( x + 0.5 ) * 100 + '%' );
-				hero.style.setProperty( '--my', ( y + 0.5 ) * 100 + '%' );
-				media.style.transform = `translate(${ -x * 22 }px, ${ -y * 14 }px) rotateX(${ y * 2 }deg) rotateY(${ -x * 2 }deg)`;
-				text.style.transform = `translate(${ x * 8 }px, ${ y * 6 }px)`;
-			} );
+			const r = hero.getBoundingClientRect();
+			target.x = ( e.clientX - r.left ) / r.width - 0.5;
+			target.y = ( e.clientY - r.top ) / r.height - 0.5;
+			start();
 		} );
 		hero.addEventListener( 'mouseenter', () => hero.classList.add( 'is-hovering' ) );
 		hero.addEventListener( 'mouseleave', () => {
 			hero.classList.remove( 'is-hovering' );
-			media.style.transform = '';
-			text.style.transform = '';
+			target.x = 0;
+			target.y = 0;
+			start();
 		} );
 	}
 
