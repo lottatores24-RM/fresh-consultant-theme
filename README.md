@@ -71,7 +71,7 @@ Halaman tambahan (Artikel, Aktivitas, Tentang Kami, Kontak) ada di [`docs/screen
 Animasi otomatis dimatikan bila pengguna memilih *reduce motion* di sistemnya.
 
 ### Tambahan lain
-- **Panel admin yang mudah dipahami**
+- **Panel admin yang rapi & efisien**
   - Form "Detail Pelatihan" bertab. Baris modul dan jadwal bisa ditambah, dihapus, dan diseret.
   - Pilihan kategori, metode, sertifikasi, dan lokasi berupa radio.
   - Daftar pelatihan menampilkan foto, jadwal (bisa diurutkan), dan filter.
@@ -210,7 +210,7 @@ Tes ini mengizinkan pemakaian AI dengan syarat dijelaskan. Saya memakai **Claude
 - Mengecek tiap fase: membandingkan halaman Program, Detail, dan footer dengan desain; mencoba filter, pencarian, menu HP, dan form; login ke wp-admin lalu menambah/mengubah pelatihan.
 - Dari pengecekan itu, saya memberi masukan:
   - Meminta animasi hover di menu dan efek pada foto hero, lalu meminta dibuat lebih lembut.
-  - Menilai tampilan wp-admin kurang profesional, lalu meminta dibuat lebih mudah dipahami.
+  - Menilai tampilan wp-admin kurang profesional, lalu meminta dirapikan agar lebih efisien digunakan.
   - Menemukan bug tombol "Daftar Pelatihan Sekarang" yang malah membuka arsip. Penyebabnya: parameter `?pelatihan=` bentrok dengan query var WordPress.
   - Melihat halaman Artikel kosong bertuliskan "Arsip", lalu memutuskan halaman pelengkap diisi memakai foto yang sudah ada.
 
